@@ -1,0 +1,347 @@
+#include <iostream>
+#include <string>
+using namespace std;
+// Account Structure
+struct Account
+{
+    string accountNumber, name, address;
+    int pin = 0;
+    int balance = 0;
+    string transactions[100];
+    int transactionCount = 0;
+};
+
+// Sign Up
+void signUp(Account accounts[], int& totalAccounts)
+{
+    if (totalAccounts >= 100)
+    {
+        cout << "Account limit reached!" << endl;
+    }
+    else
+    {
+        cout << " -----------------------------------------" << endl;
+        cout << "|            Create New Account           |" << endl;
+        cout << " -----------------------------------------" << endl;
+		cout << "  Enter Name: ";
+		cin >> accounts[totalAccounts].name;
+		cout << "  Enter Address: ";
+        cin >> accounts[totalAccounts].address;
+    START:
+        cout << "  Enter New Account Number: ";
+        cin >> accounts[totalAccounts].accountNumber;
+        for (int i = 0; i < totalAccounts; i++)
+        {
+            if (accounts[i].accountNumber == accounts[totalAccounts].accountNumber)
+            {
+                cout << "Account Already Created! Please Enter another Account Number!" << endl;
+                goto START;
+            }
+        }
+        cout << "  Set PIN: ";
+        cin >> accounts[totalAccounts].pin;
+        accounts[totalAccounts].balance = 0;
+        accounts[totalAccounts].transactionCount = 0;
+        cout << "Account Created Successfully!" << endl;
+		system("pause");
+        totalAccounts++;
+    }
+}
+
+// Login
+int login(Account accounts[], int totalAccounts)
+{
+    string accNum;
+    int enteredPin;
+    cout << " -----------------------------------------" << endl;
+    cout << "|                  Login                  |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "  Enter Account Number: ";
+    cin >> accNum;
+    cout << "  Enter PIN: ";
+    cin >> enteredPin;
+    for (int i = 0; i < totalAccounts; i++)
+    {
+        if (accounts[i].accountNumber == accNum && accounts[i].pin == enteredPin) {
+            cout << "Login Successful!" << endl;
+            return i;
+        }
+    }
+    cout << "  Login Failed! Invalid Account Number or PIN!" << endl;
+	system("pause");
+    return -1;
+}
+
+// Transaction History
+void transactionHistory(Account& acc, string t)
+{
+    if (acc.transactionCount < 100)
+    {
+        acc.transactions[acc.transactionCount] = t;
+        acc.transactionCount++;
+    }
+
+}
+
+// Check Balance
+void checkBalance(Account& acc)
+{
+	system("cls");
+    cout << " -----------------------------------------" << endl;
+    cout << "|              CHECK BALANCE              |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "  Current Balance: " << acc.balance << " PKR" << endl;
+}
+
+// Deposit
+void depositMoney(Account& acc)
+{
+	system("cls");
+    int amount;
+    cout << " -----------------------------------------" << endl;
+    cout << "|             DEPOSIT AMOUNT              |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "  Enter amount to deposit: ";
+    cin >> amount;
+    if (amount > 0) 
+    {
+        acc.balance += amount;
+        cout << "  Deposit Successful!" << endl;
+        transactionHistory(acc, "  Deposited: " + to_string(amount));
+    }
+    else
+    {
+        cout << "  Invalid amount!" << endl;
+    }
+}
+
+// Withdraw
+void withdrawMoney(Account& acc)
+{
+	system("cls");
+    cout << " -----------------------------------------" << endl;
+    cout << "|             WITHDRAW AMOUNT             |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "  Your Current Balance: " << acc.balance << endl;;
+    int amount;
+    while (true)
+    {
+        cout << "  Enter amount to withdraw: ";
+        cin >> amount;
+        if (amount <= 0)
+        {
+            cout << "  Invalid amount! Enter amount greater than zero." << endl;
+        }
+        else if (amount > acc.balance)
+        {
+            if (acc.balance == 0)
+            {
+                cout << "  Insufficient Balance! Your Balance is Rs. 0. Please First deposit some amount." << endl;
+                return;
+            }
+            else
+            {
+                cout << "  Insufficient Balance! Enter valid amount." << endl;
+            }
+        }
+        else
+        {
+            break;
+        }
+    }
+    acc.balance -= amount;
+    cout << "  Withdrawal Successful!" << endl;
+    transactionHistory(acc, "  Withdrawn: " + to_string(amount));
+}
+
+// Show History
+void showHistory(Account& acc)
+{
+	system("cls");
+    cout << " -----------------------------------------" << endl;
+    cout << "|           TRANSACTION HISTORY           |" << endl;
+    cout << " -----------------------------------------" << endl;
+    if (acc.transactionCount == 0)
+    {
+        cout << "  No transactions yet!" << endl;
+        return;
+    }
+    for (int i = 0; i < acc.transactionCount; i++)
+    {
+        cout << "  " << i + 1 << ". " << acc.transactions[i] << endl;
+    }
+}
+
+// View Personal Details
+void viewPersonalDetails(Account& acc)
+{
+    system("cls");
+    cout << " -----------------------------------------" << endl;
+    cout << "|           PERSONAL DETAILS              |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "  Name: " << acc.name << endl;
+    cout << "  Address: " << acc.address << endl;
+    cout << "  Account Number: " << acc.accountNumber << endl;
+    cout << "  Current Balance: " << acc.balance << " PKR" << endl;
+}
+
+// Change Account Number or Pin
+void changeAccountNumberOrPin(Account accounts[], Account& acc, int& totalAccounts)
+{
+    system("cls");
+    int choice;
+    cout << " -----------------------------------------" << endl;
+    cout << "|      CHANGE ACCOUNT NUMBER OR PIN       |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "| 1. Change Account Number                |" << endl;
+    cout << "| 2. Change PIN                           |" << endl;
+    cout << " -----------------------------------------" << endl;
+    while (true)
+    {
+        cout << "Enter your choice: ";
+        cin >> choice;
+        if (choice == 1)
+        {
+            string newAccNum;
+        START:
+            cout << "  Enter new Account Number: ";
+            cin >> newAccNum;
+            for (int i = 0; i < totalAccounts; i++)
+            {
+                if (&accounts[i] != &acc && accounts[i].accountNumber == newAccNum)
+                {
+                    cout << "Account Already Created! Please Enter another Account Number!" << endl;
+                    goto START;
+                }
+            }
+            acc.accountNumber = newAccNum;
+            cout << "  Account Number changed successfully!" << endl;
+            break;
+        }
+        else if (choice == 2)
+        {
+            int newPin;
+            cout << "  Enter new PIN: ";
+            cin >> newPin;
+            acc.pin = newPin;
+            cout << "  PIN changed successfully!" << endl;
+            break;
+        }
+        else
+        {
+            cout << "  Invalid choice!" << endl;
+        }
+    }
+}
+
+// MENU
+void Menu()
+{
+    cout << " -----------------------------------------" << endl;
+    cout << "|      Welcome to the ATM Simulation      |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "| 1. Login                                |" << endl;
+    cout << "| 2. Signup                               |" << endl;
+    cout << "| 3. Exit                                 |" << endl;
+    cout << " -----------------------------------------" << endl;
+}
+
+// SUB-MENU
+void subMenu()
+{
+    cout << " -----------------------------------------" << endl;
+    cout << "|                ATM Menu                 |" << endl;
+    cout << " -----------------------------------------" << endl;
+    cout << "| 1. Check Balance                        |" << endl;
+    cout << "| 2. Deposit Money                        |" << endl;
+    cout << "| 3. Withdraw Money                       |" << endl;
+    cout << "| 4. Transaction History                  |" << endl;
+    cout << "| 5. Personal Details                     |" << endl;
+    cout << "| 6. Change Account Number or Pin         |" << endl;
+    cout << "| 7. Logout                               |" << endl;
+    cout << " -----------------------------------------" << endl;
+}
+
+// MAIN
+int main() 
+{
+    Account accounts[100];
+    int totalAccounts = 0;
+    int choice;
+    while (true)
+    {
+		system("cls");
+        Menu();
+        cout << "Enter your choice: ";
+        cin >> choice;
+        // Login
+        if (choice == 1)
+        {
+			system("cls");
+            int index = login(accounts, totalAccounts);
+            if (index != -1)
+            {
+                Account& logged = accounts[index];
+                int option;
+                char cont;
+                do
+                {
+					system("cls");
+                    subMenu();
+                    cout << "Enter your choice: ";
+                    cin >> option;
+                    switch (option)
+                    {
+                        case 1: 
+                            checkBalance(logged);
+                            break;
+                        case 2: 
+                            depositMoney(logged); 
+                            break;
+                        case 3: 
+                            withdrawMoney(logged); 
+                            break;
+                        case 4: 
+                            showHistory(logged); 
+                            break;
+                        case 5:
+                            viewPersonalDetails(logged);
+                            break;
+                        case 6: 
+                            changeAccountNumberOrPin(accounts, logged, totalAccounts);
+                            break;
+                        case 7:
+                            cout << "Logged out!" << endl;
+							system("pause");
+                            break;
+                        default: 
+                            cout << "Invalid option!" << endl;
+                    }
+                    if (option == 7) 
+                        break;
+                    cout << "Perform another transaction? (y/n): ";
+                    cin >> cont;
+                } while (cont == 'y' || cont == 'Y');
+            }
+        }
+		// Signup
+        else if (choice == 2)
+        {
+			system("cls");
+            signUp(accounts, totalAccounts);
+        }
+		// Exit
+        else if (choice == 3)
+        {
+            cout << "Exiting..." << endl;
+            break;
+        }
+		// Default Output
+        else
+        {
+            cout << "Invalid choice!" << endl;
+            system("pause");
+        }
+    }
+    return 0;
+}
